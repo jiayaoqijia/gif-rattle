@@ -1,3 +1,4 @@
+// Copyright 2026 The gif-rattle Authors
 // SPDX-License-Identifier: GPL-3.0-only
 use gif::{Decoder, DisposalMethod, Encoder, Error, Frame, Limits, Repeat};
 use std::io::{self, Cursor, Read, Write};

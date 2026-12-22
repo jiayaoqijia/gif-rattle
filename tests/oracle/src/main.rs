@@ -1,3 +1,4 @@
+// Copyright 2026 The gif-rattle Authors
 // SPDX-License-Identifier: GPL-3.0-only
 //! Reference streams and display-order samples generated independently of the port.
 use gif::{DecodeOptions, DisposalMethod, Encoder, Frame, Repeat};

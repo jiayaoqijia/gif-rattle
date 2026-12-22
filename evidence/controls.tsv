@@ -7,3 +7,9 @@ Refuse rectangle touching right edge	width as u32 > cols as u32	width as u32 >= 
 Fail to consume frame allowance	frames - 1	frames	gif_rect/src/lib.rt	returns-clause-exact, line 22 result ≡ specs.reserve left frames pixels
 Round third pass start down	(h + 3) / 4 + n / 4	h / 4 + n / 4	gif_rows/src/lib.rt	returns-then-n-eq2-clause-exact, line 14 result ≡ cond (ltb y height) (Some (specs.rank height y)) None
 Misplace second interlace pass	4 + 8 * (i - p)	3 + 8 * (i - p)	gif_rows/src/lib.rt	returns-then-i-q-clause-exact, line 31 result ≡ cond (ltb index height) (Some (specs.display height index)) None
+Skip the last row of reorder	while i < height {	while i + 1 < height {	gif_rows/src/lib.rt	returns-clause-exact, line 63 result ≡ cond (eqb (length samples.now) (width * height)) (Some (specs.reorder samples.now width height to_wire height)) None
+Fourth pass one row late	(h + 1) / 2 + n / 2	(h + 1) / 2 + n / 2 + 1	gif_rows/src/lib.rt	returns-then-n-eq1-clause-exact, line 14 result ≡ cond (ltb y height) (Some (specs.rank height y)) None
+Let a rectangle pass the bottom edge	y as u32 + height as u32 > rows as u32	y as u32 + height as u32 > rows as u32 + 1	gif_rect/src/lib.rt	returns-clause-exact, line 14 result ≡ specs.area cols rows x y width height
+Charge no samples	Some((left - pixels as u64, frames - 1))	Some((left, frames - 1))	gif_rect/src/lib.rt	returns-clause-exact, line 23 result ≡ specs.reserve left frames pixels
+Halve every color table	1u16 << (flags % 8 + 1)	1u16 << (flags % 8)	gif_palette/src/lib.rt	returns-clause-exact, line 12 result ≡ specs.entries flags
+Swap user input and transparency	(flags / 4, flags / 2 % 2 == 1, flags % 2 == 1)	(flags / 4, flags % 2 == 1, flags / 2 % 2 == 1)	gif_control/src/lib.rt	returns-clause-exact, line 22 result ≡ specs.parse flags

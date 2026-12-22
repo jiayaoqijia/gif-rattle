@@ -1,6 +1,7 @@
+// Copyright 2026 The gif-rattle Authors
 // SPDX-License-Identifier: GPL-3.0-only
 //! Indexed GIF frames. Each buffer contains one rectangle in display order.
-//! Stream I/O and LZW orchestration are tested Rust.
+//! Stream I/O and LZW orchestration are tested Rust. Interlacing calls the proved `gif_rows::reorder`.
 #![forbid(unsafe_code)]
 
 use std::io;
@@ -107,18 +108,6 @@ impl Frame {
         Ok(())
     }
     fn rearrange(&self, to_wire: bool) -> Result<Vec<u8>> {
-        let mut out = Vec::with_capacity(self.buffer.len());
-        let width = self.width as usize;
-        for i in 0..self.height {
-            let row = if to_wire {
-                gif_rows::display(self.height, i)
-            } else {
-                gif_rows::rank(self.height, i)
-            }
-            .ok_or(Error::Bounds)?;
-            let start = row as usize * width;
-            out.extend_from_slice(&self.buffer[start..start + width]);
-        }
-        Ok(out)
+        gif_rows::reorder(&self.buffer, self.width, self.height, to_wire).ok_or(Error::Raster)
     }
 }

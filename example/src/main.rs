@@ -1,3 +1,4 @@
+// Copyright 2026 The gif-rattle Authors
 // SPDX-License-Identifier: GPL-3.0-only
 use gif::{Decoder, Encoder, Frame, Repeat};
 

@@ -1,8 +1,26 @@
+-- Copyright 2026 The gif-rattle Authors
 -- SPDX-License-Identifier: GPL-3.0-only
 
 from RattleGenerated.Prelude use ThisTarget
 mod proofs ⦃this_target : ThisTarget⦄ where
+from RattleGenerated.Prelude use List, Option, drop, ℕ, ◌*◌, ◌+◌, ◌<◌, ◌≡◌, ◌≤◌
 from Rattle.core.specs.Lemmas.Auto use auto, with_elements
-from native.List use get_elem?-eq-get_or
+from Rattle.core.specs.Lemmas.Unsafe.Elements use at_drop, take_next
+from native.List use get_elem?, get_elem?-eq-get_or, drop-drop
+from native.Nat use mul-le-mul_right
 from std.List use append-nil, append_assoc
-pub ruleset default_tactic = (auto, with_elements, get_elem?-eq-get_or, append-nil, append_assoc)
+from std.Path use ap, sym, ◌∙◌
+
+-- Sample j of the rest after k samples is sample k + j.
+pub at_dropped : (l : List ℕ) (k j : ℕ) → get_elem? (drop k l) j ≡ get_elem? l (k + j)
+at_dropped l k j = sym (at_drop (drop k l) j) ∙ ap (λ m. get_elem? m 0) (drop-drop j k l) ∙ at_drop l (k + j)
+
+-- Sample j of row r is inside a raster of h rows of w samples.
+pub row_fits : (r h w j : ℕ) → r < h → j < w → r * w + j < w * h
+row_fits r h w j below inside =
+    let more : r + 1 ≤ h = omega only (below) in
+    let step : (r + 1) * w ≤ h * w = mul-le-mul_right w more in
+    omega only (step, inside)
+
+pub ruleset default_tactic =
+    (auto, with_elements, get_elem?-eq-get_or, append-nil, append_assoc, at_dropped, take_next, row_fits)

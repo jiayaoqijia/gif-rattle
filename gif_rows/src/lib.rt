@@ -1,3 +1,4 @@
+// Copyright 2026 The gif-rattle Authors
 // SPDX-License-Identifier: GPL-3.0-only
 #![targets("x86_64-linux")]
 #![total]
@@ -31,4 +32,33 @@ pub fn display(height: u16, index: u16) -> Option<u16>
     if i < q { return Some((4 + 8 * (i - p)) as u16); }
     if i < r { return Some((2 + 4 * (i - q)) as u16); }
     Some((1 + 2 * (i - r)) as u16)
+}
+
+/// Reorder the rows of a `width` × `height` raster: to transmission order on the way to the wire, and back to display
+/// order on the way from it. A buffer of another length gives `None`.
+pub fn reorder(samples: &[u8], width: u16, height: u16, to_wire: bool) -> Option<Vec<u8>>
+    ensures exact {
+        result ≡ cond (eqb (length samples.now) (width * height))
+            (Some (specs.reorder samples.now width height to_wire height)) None
+    }
+{
+    let w = width as usize;
+    if samples.len() != w * height as usize { return None; }
+    let mut out = Vec::with_capacity(samples.len());
+    let mut i: u16 = 0;
+    while i < height {
+        let found = if to_wire { display(height, i) } else { rank(height, i) };
+        let row = match found {
+            Some(row) => row,
+            None => return None,
+        };
+        let start = row as usize * w;
+        let mut j: usize = 0;
+        while j < w {
+            out.push(samples[start + j]);
+            j += 1;
+        }
+        i += 1;
+    }
+    Some(out)
 }

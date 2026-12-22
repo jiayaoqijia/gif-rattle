@@ -1,0 +1,18 @@
+-- Copyright 2026 The gif-rattle Authors
+-- SPDX-License-Identifier: GPL-3.0-only
+from RattleGenerated.Prelude use ThisTarget, drop, length, take, ◌*◌, ◌++◌, ◌-◌, ◌<◌, ◌≡◌, ◌≤◌
+mod invariants {𝓁} ⦃this_target : ThisTarget⦄ where
+use Rattle.gif_rows.crate.given {𝓁} as ask
+use Rattle.gif_rows.specs as spec
+
+abbrev pub reorder : ask.reorder-given
+reorder = record {
+    loop-i = λ a. (a.i ≤ a.height) × (a.w ≡ a.width) × (length a.samples.now ≡ a.w * a.height)
+        × (a.out ≡ spec.reorder a.samples.now a.width a.height a.to_wire a.i);
+    loop-i-measure = λ a. a.height - a.i;
+    loop-j = λ a. (a.i < a.height) × (a.w ≡ a.width) × (length a.samples.now ≡ a.w * a.height)
+        × (a.row < a.height) × (a.row ≡ spec.source a.height a.to_wire a.i) × (a.start ≡ a.row * a.w)
+        × (a.j ≤ a.w)
+        × (a.out ≡ spec.reorder a.samples.now a.width a.height a.to_wire a.i ++ take a.j (drop a.start a.samples.now));
+    loop-j-measure = λ a. a.w - a.j;
+}

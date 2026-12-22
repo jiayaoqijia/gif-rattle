@@ -1,7 +1,9 @@
+-- Copyright 2026 The gif-rattle Authors
 -- SPDX-License-Identifier: GPL-3.0-only
 from RattleGenerated.Prelude use
     Bool, List, Option, None, Some, [], cond, drop, eqb, false, leb, length, ltb, not, take, true, ℕ,
     ◌&&◌, ◌||◌, ◌*◌, ◌++◌, ◌+◌, ◌-◌, ◌/◌, ◌%◌, ◌^◌, ◌∷◌
+from Prim.Native.Nat use suc, zero
 from native.List use get_or
 
 -- GIF89a E. A pass begins after the rows divisible by its predecessor's step.
@@ -19,3 +21,14 @@ display h i =
     cond (ltb i p) (8 * i)
        (cond (ltb i q) (4 + 8 * (i - p))
           (cond (ltb i r) (2 + 4 * (i - q)) (1 + 2 * (i - r))))
+
+-- The row of the source that becomes row n of the result: on the way to the wire, row n on the wire carries display
+-- row `display h n`; on the way back, display row n came from wire row `rank h n`.
+abbrev pub source : ℕ → Bool → ℕ → ℕ
+source h to_wire n = cond to_wire (display h n) (rank h n)
+
+-- The first n rows of the result, each `w` samples of the source.
+abbrev pub reorder : List ℕ → ℕ → ℕ → Bool → ℕ → List ℕ
+reorder _ _ _ _ zero = []
+reorder samples w h to_wire (suc n) =
+    reorder samples w h to_wire n ++ take w (drop (source h to_wire n * w) samples)
