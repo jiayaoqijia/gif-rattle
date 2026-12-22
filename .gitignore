@@ -4,3 +4,4 @@
 /build/
 /user.bazelrc
 /tests/oracle/target/
+/bench/rust/target*/
