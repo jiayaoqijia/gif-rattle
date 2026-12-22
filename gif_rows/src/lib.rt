@@ -1,0 +1,34 @@
+// SPDX-License-Identifier: GPL-3.0-only
+#![targets("x86_64-linux")]
+#![total]
+
+/// Position on the wire of a display row, in four-pass interlaced data.
+pub fn rank(height: u16, y: u16) -> Option<u16>
+    ensures exact { result ≡ cond (ltb y height) (Some (specs.rank height y)) None }
+    ensures inverse { (i : _) → result ≡ Some i → (i < height) × (specs.display height i ≡ y) }
+{
+    if y >= height { return None; }
+    let h = height as u32;
+    let n = y as u32;
+    if n % 2 == 1 { return Some(((h + 1) / 2 + n / 2) as u16); }
+    if n % 4 == 2 { return Some(((h + 3) / 4 + n / 4) as u16); }
+    if n % 8 == 4 { return Some(((h + 7) / 8 + n / 8) as u16); }
+    Some((n / 8) as u16)
+}
+
+/// Display row corresponding to an interlaced row on the wire.
+pub fn display(height: u16, index: u16) -> Option<u16>
+    ensures exact { result ≡ cond (ltb index height) (Some (specs.display height index)) None }
+    ensures inverse { (y : _) → result ≡ Some y → (y < height) × (specs.rank height y ≡ index) }
+{
+    if index >= height { return None; }
+    let h = height as u32;
+    let i = index as u32;
+    let p = (h + 7) / 8;
+    let q = (h + 3) / 4;
+    let r = (h + 1) / 2;
+    if i < p { return Some((8 * i) as u16); }
+    if i < q { return Some((4 + 8 * (i - p)) as u16); }
+    if i < r { return Some((2 + 4 * (i - q)) as u16); }
+    Some((1 + 2 * (i - r)) as u16)
+}

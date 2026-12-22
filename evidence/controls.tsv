@@ -1,0 +1,9 @@
+change	before	after	source	open return goal
+Reject valid restore-previous disposal	method > 3	method >= 3	gif_control/src/lib.rt	returns-then-method-ge3-clause-exact, line 10 result ≡ specs.control method input transparent
+Drop transparency on write	if transparent { 1u8 }	if transparent { 0u8 }	gif_control/src/lib.rt	returns-clause-exact, line 13 result ≡ specs.control method input transparent
+Swap delay bytes	lo as u16 + 256 * hi as u16	hi as u16 + 256 * lo as u16	gif_control/src/lib.rt	returns-clause-exact, line 28 result ≡ lo + 256 * hi
+Treat flag 127 as a present table	flags < 128	flags < 127	gif_palette/src/lib.rt	returns-clause-exact, line 11 result ≡ specs.entries flags
+Refuse rectangle touching right edge	width as u32 > cols as u32	width as u32 >= cols as u32	gif_rect/src/lib.rt	returns-then-x-cols-clause-exact, line 11 result ≡ specs.area cols rows x y width height
+Fail to consume frame allowance	frames - 1	frames	gif_rect/src/lib.rt	returns-clause-exact, line 22 result ≡ specs.reserve left frames pixels
+Round third pass start down	(h + 3) / 4 + n / 4	h / 4 + n / 4	gif_rows/src/lib.rt	returns-then-n-eq2-clause-exact, line 14 result ≡ cond (ltb y height) (Some (specs.rank height y)) None
+Misplace second interlace pass	4 + 8 * (i - p)	3 + 8 * (i - p)	gif_rows/src/lib.rt	returns-then-i-q-clause-exact, line 31 result ≡ cond (ltb index height) (Some (specs.display height index)) None

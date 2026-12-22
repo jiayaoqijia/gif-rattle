@@ -1,0 +1,13 @@
+-- SPDX-License-Identifier: GPL-3.0-only
+from RattleGenerated.Prelude use
+    Bool, List, Option, None, Some, [], cond, drop, eqb, false, leb, length, ltb, not, take, true, ℕ,
+    ◌&&◌, ◌||◌, ◌*◌, ◌++◌, ◌+◌, ◌-◌, ◌/◌, ◌%◌, ◌^◌, ◌∷◌
+from native.List use get_or
+
+abbrev pub control : ℕ → Bool → Bool → Option ℕ
+control method input transparent =
+    cond (ltb method 4) (Some (4 * method + cond input 2 0 + cond transparent 1 0)) None
+
+abbrev pub parse : ℕ → Option (ℕ × Bool × Bool)
+parse flags =
+    cond (ltb flags 16) (Some (flags / 4, eqb (flags / 2 % 2) 1, eqb (flags % 2) 1)) None

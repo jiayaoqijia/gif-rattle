@@ -1,0 +1,36 @@
+// SPDX-License-Identifier: GPL-3.0-only
+#![targets("x86_64-linux")]
+#![total]
+
+/// Graphics control fields. Disposal methods 4 through 7 are reserved.
+pub fn control(method: u8, input: bool, transparent: bool) -> Option<u8>
+    ensures exact { result ≡ specs.control method input transparent }
+    ensures inverse { (f : _) → result ≡ Some f → specs.parse f ≡ Some (method, input, transparent) }
+{
+    if method > 3 { return None; }
+    let user = if input { 2u8 } else { 0u8 };
+    let alpha = if transparent { 1u8 } else { 0u8 };
+    Some(method * 4 + user + alpha)
+}
+
+pub fn parse(flags: u8) -> Option<(u8, bool, bool)>
+    ensures exact { result ≡ specs.parse flags }
+    ensures inverse { (m i t : _) → result ≡ Some (m, i, t) → specs.control m i t ≡ Some flags }
+{
+    if flags >= 16 { return None; }
+    Some((flags / 4, flags / 2 % 2 == 1, flags % 2 == 1))
+}
+
+pub fn word(lo: u8, hi: u8) -> u16
+    ensures exact { result ≡ lo + 256 * hi }
+    ensures inverse { (result % 256 ≡ lo) × (result / 256 ≡ hi) }
+{
+    lo as u16 + 256 * hi as u16
+}
+
+pub fn split(value: u16) -> (u8, u8)
+    ensures exact { result ≡ (value % 256, value / 256) }
+    ensures inverse { result.0 + result.1 * 256 ≡ value }
+{
+    ((value % 256) as u8, (value / 256) as u8)
+}

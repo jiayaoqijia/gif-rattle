@@ -1,0 +1,22 @@
+// SPDX-License-Identifier: GPL-3.0-only
+#![targets("x86_64-linux")]
+#![total]
+
+/// The size flag is meaningful only if the table-present bit is set.
+pub fn entries(flags: u8) -> u16
+    ensures exact { result ≡ specs.entries flags }
+    ensures bounded { result ≤ 256 }
+{
+    if flags < 128 { return 0; }
+    1u16 << (flags % 8 + 1)
+}
+
+/// All indices must be present in the active table for this image.
+pub fn check(pixels: &[u8], size: u16) -> bool
+    ensures exact { result ≡ specs.check pixels.now size }
+{
+    for &index in pixels {
+        if index as u16 >= size { return false; }
+    }
+    true
+}

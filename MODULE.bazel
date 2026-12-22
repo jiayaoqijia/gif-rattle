@@ -1,0 +1,11 @@
+"""Indexed GIF frames with pinned LZW support."""
+module(name = "gif_rattle")
+bazel_dep(name = "rattle")
+local_path_override(module_name = "rattle", path = "../rattle/rattle")
+
+git_repository = use_repo_rule("@bazel_tools//tools/build_defs/repo:git.bzl", "git_repository")
+git_repository(
+    name = "weezl_rattle",
+    remote = "https://github.com/jiayaoqijia/weezl-rattle.git",
+    commit = "27ef6d3fde43fc1481841620fa43e00e3c0ed7b5",
+)

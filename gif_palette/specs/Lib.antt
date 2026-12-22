@@ -1,0 +1,13 @@
+-- SPDX-License-Identifier: GPL-3.0-only
+from RattleGenerated.Prelude use
+    Bool, List, Option, None, Some, [], cond, drop, eqb, false, leb, length, ltb, not, take, true, ℕ,
+    ◌&&◌, ◌||◌, ◌*◌, ◌++◌, ◌+◌, ◌-◌, ◌/◌, ◌%◌, ◌^◌, ◌∷◌
+from native.List use get_or
+
+-- RGB triplets on the wire. GIF89a sections 19 and 21.
+abbrev pub entries : ℕ → ℕ
+entries flags = cond (ltb flags 128) 0 (2 ^ (flags % 8 + 1))
+
+abbrev pub check : List ℕ → ℕ → Bool
+check [] size = true
+check (x ∷ xs) size = ltb x size && check xs size

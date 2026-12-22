@@ -1,0 +1,23 @@
+// SPDX-License-Identifier: GPL-3.0-only
+#![targets("x86_64-linux")]
+#![total]
+
+/// A nonempty image rectangle wholly inside the logical screen.
+pub fn area(cols: u16, rows: u16, x: u16, y: u16, width: u16, height: u16) -> Option<u32>
+    ensures exact { result ≡ specs.area cols rows x y width height }
+    ensures bounds { (n : _) → result ≡ Some n → (x + width ≤ cols) × (y + height ≤ rows) × (n ≡ width * height) }
+{
+    if width == 0 || height == 0 { return None; }
+    if x as u32 + width as u32 > cols as u32 { return None; }
+    if y as u32 + height as u32 > rows as u32 { return None; }
+    Some(width as u32 * height as u32)
+}
+
+/// Charge one complete frame to both budgets before processing its raster.
+pub fn reserve(left: u64, frames: u32, pixels: u32) -> Option<(u64, u32)>
+    ensures exact { result ≡ specs.reserve left frames pixels }
+    ensures accounting { (p n : _) → result ≡ Some (p, n) → (p + pixels ≡ left) × (n + 1 ≡ frames) }
+{
+    if frames == 0 || pixels as u64 > left { return None; }
+    Some((left - pixels as u64, frames - 1))
+}

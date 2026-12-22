@@ -1,0 +1,9 @@
+[package]
+name = "gif-oracle"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+gif = { version = "=0.14.2", default-features = false, features = ["std", "raii_no_panic"] }
+weezl = "=0.1.12"

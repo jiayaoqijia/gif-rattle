@@ -1,0 +1,10 @@
+-- SPDX-License-Identifier: GPL-3.0-only
+from RattleGenerated.Prelude use ThisTarget, ◌≡◌
+mod invariants {𝓁} ⦃this_target : ThisTarget⦄ where
+use Rattle.gif_palette.crate.given {𝓁} as ask
+use Rattle.gif_palette.specs as spec
+
+abbrev pub check : ask.check-given
+check = record {
+    loop-index = λ a. spec.check a.index-iterator a.size ≡ spec.check a.pixels.now a.size;
+}

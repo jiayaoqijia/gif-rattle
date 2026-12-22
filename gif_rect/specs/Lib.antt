@@ -1,0 +1,14 @@
+-- SPDX-License-Identifier: GPL-3.0-only
+from RattleGenerated.Prelude use
+    Bool, List, Option, None, Some, [], cond, drop, eqb, false, leb, length, ltb, not, take, true, ℕ,
+    ◌&&◌, ◌||◌, ◌*◌, ◌++◌, ◌+◌, ◌-◌, ◌/◌, ◌%◌, ◌^◌, ◌∷◌
+from native.List use get_or
+
+abbrev pub area : ℕ → ℕ → ℕ → ℕ → ℕ → ℕ → Option ℕ
+area cols rows x y w h =
+    cond (ltb 0 w && ltb 0 h && leb (x + w) cols && leb (y + h) rows)
+         (Some (w * h)) None
+
+abbrev pub reserve : ℕ → ℕ → ℕ → Option (ℕ × ℕ)
+reserve left frames pixels =
+    cond (ltb 0 frames && leb pixels left) (Some (left - pixels, frames - 1)) None

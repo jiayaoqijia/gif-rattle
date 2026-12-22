@@ -1,0 +1,14 @@
+load("@rattle//bazel:rules.bzl", "rattle_library")
+
+rattle_library(
+    name = "gif",
+    visibility = ["//visibility:public"],
+    deps = [
+        "@rattle//library/std",
+        "@weezl_rattle//weezl:weezl",
+        "//gif_control",
+        "//gif_palette",
+        "//gif_rect",
+        "//gif_rows",
+    ],
+)

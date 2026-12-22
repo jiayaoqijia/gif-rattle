@@ -1,0 +1,21 @@
+-- SPDX-License-Identifier: GPL-3.0-only
+from RattleGenerated.Prelude use
+    Bool, List, Option, None, Some, [], cond, drop, eqb, false, leb, length, ltb, not, take, true, ℕ,
+    ◌&&◌, ◌||◌, ◌*◌, ◌++◌, ◌+◌, ◌-◌, ◌/◌, ◌%◌, ◌^◌, ◌∷◌
+from native.List use get_or
+
+-- GIF89a E. A pass begins after the rows divisible by its predecessor's step.
+abbrev pub rank : ℕ → ℕ → ℕ
+rank h y =
+    cond (eqb (y % 2) 1) ((h + 1) / 2 + y / 2)
+       (cond (eqb (y % 4) 2) ((h + 3) / 4 + y / 4)
+          (cond (eqb (y % 8) 4) ((h + 7) / 8 + y / 8) (y / 8)))
+
+abbrev pub display : ℕ → ℕ → ℕ
+display h i =
+    let p = (h + 7) / 8 in
+    let q = (h + 3) / 4 in
+    let r = (h + 1) / 2 in
+    cond (ltb i p) (8 * i)
+       (cond (ltb i q) (4 + 8 * (i - p))
+          (cond (ltb i r) (2 + 4 * (i - q)) (1 + 2 * (i - r))))
